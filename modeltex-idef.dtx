@@ -27,14 +27,14 @@
 % \fi
 %
 % \GetFileInfo{modeltex-idef.sty}
-% \title{The \textsf{modeltex-idef} package\\\large version 0.2.0}
+% \title{The \textsf{modeltex-idef} package\\\large version 0.3.0}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
 % \date{19 December 2026}
 % \maketitle
 %
 % \begin{abstract}\noindent
 % \textsf{modeltex-idef} draws diagrams of the IDEF family with TikZ on top of \textsf{modeltex-base}.
-% Version 0.2.0 provides complete support for \textbf{IDEF0} functional modeling (activity boxes with
+% Version 0.3.0 provides complete support for \textbf{IDEF0} functional modeling (activity boxes with
 % node codes, ICOM arrows, call arrows, tunneled arrows, and orthogonal inter-activity flows),
 % \textbf{IDEF3} process description capture (Units of Behavior, synchronous and asynchronous
 % AND/OR/XOR junctions, precedence, relational and object-flow links, referents, and states),
@@ -90,16 +90,33 @@
 % \subsection{Inter-activity flows}
 % \DescribeMacro{\IdefFlow}\cs{IdefFlow}\oarg{keys}\marg{from}\marg{to}\marg{label} connects two
 % box anchors (e.g.\ \texttt{a.east} to \texttt{b.west} or \texttt{b.north}). In addition to
-% \textsf{modeltex-base}'s \texttt{route=straight\textbar{}curved\textbar{}hv\textbar{}vh}
+% \textsf{modeltex-base}'s \texttt{route} (\texttt{straight}, \texttt{curved}, \texttt{hv} or \texttt{vh})
 % (default \texttt{hv}), \texttt{bend=}, and label keys (\texttt{label pos}, \texttt{label at},
 % \texttt{label align}, \texttt{label rotate}), \cs{IdefFlow} provides:
 % \begin{itemize}
 % \item \texttt{route=hvh} and \texttt{route=vhv}: 3-segment orthogonal paths whose middle leg
-%   splits the span at \texttt{turn=} (default \texttt{0.5}); \texttt{label leg=first\textbar{}mid\textbar{}last}
+%   splits the span at \texttt{turn=} (default \texttt{0.5}); \texttt{label leg} (\texttt{first}, \texttt{mid} or \texttt{last})
 %   selects which leg holds the label (default \texttt{mid}).
 % \item \texttt{from shift=}\marg{(dx,dy)} and \texttt{to shift=}\marg{(dx,dy)}: fine-tune anchor attachment points.
 % \item \texttt{tunnel=source\textbar{}target\textbar{}both}: draws tunnel parentheses at either or both ends.
 % \end{itemize}
+%
+% \subsection{The IDEF0 frame}
+% \DescribeMacro{\IdefFrame}\cs{IdefFrame}\oarg{keys} placed inside an \texttt{idefzero} diagram
+% surrounds the diagram with the standard FIPS~183 frame: a header (author, date, project,
+% revision, notes, status, reader, reader date, context) and a footer (used at, node, title, number).
+% Keys: \texttt{author}, \texttt{date}, \texttt{project}, \texttt{rev}, \texttt{notes},
+% \texttt{status} (\texttt{working}, \texttt{draft}, \texttt{recommended} or \texttt{publication}),
+% \texttt{reader}, \texttt{reader date}, \texttt{context}, \texttt{used at}, \texttt{node},
+% \texttt{title} and \texttt{number}. The frame is at least 16\,cm wide and grows with the diagram.
+% \begin{modeltexmanualexample}
+% \begin{idefzero}
+%   \IdefFrame[author=G. Xex\'eo,date=2026-12-19,project=Orders,rev=1,status=draft,
+%     node=A0,title=Handle orders,number=C1]
+%   \IdefFunction[at={(0,0)},number=A0]{a}{Handle order}
+%   \IdefInput{a}{Order}\IdefOutput{a}{Delivery}
+% \end{idefzero}
+% \end{modeltexmanualexample}
 %
 % \section{IDEF3: Process description capture}
 % Inside \texttt{idefthree}:
@@ -177,7 +194,7 @@
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-idef}[2026/12/19 v0.2.0 IDEF diagrams (IDEF0, IDEF1, IDEF1X, IDEF3, IDEF5) with TikZ]
+\ProvidesPackage{modeltex-idef}[2026/12/19 v0.3.0 IDEF diagrams (IDEF0, IDEF1, IDEF1X, IDEF3, IDEF5) with TikZ]
 \RequirePackage{modeltex-base}
 \usetikzlibrary{calc,shapes.geometric,decorations.markings}
 \modeltexDefaultRoute{hv}
@@ -219,7 +236,67 @@
 % Environment \texttt{idefzero} and \cs{IdefFunction}. Each \texttt{idefzero} increments \cs{idf@pic}
 % so ICOM arrow counters never collide across diagrams.
 %    \begin{modeltexmanualcode}
-\newenvironment{idefzero}[1][]{\global\advance\idf@pic by 1\relax\begin{modeltexpicture}[#1]}{\end{modeltexpicture}}
+\newif\ifidf@frame
+\def\idf@fkeys{author,date,project,rev,notes,status,reader,readerdate,context,usedat,node,title,number}
+\@for\idf@k:=\idf@fkeys\do{\expandafter\def\csname idf@f@\idf@k\endcsname{}}
+\pgfqkeys{/idef/frame}{
+  author/.store in=\idf@f@author, date/.store in=\idf@f@date,
+  project/.store in=\idf@f@project, rev/.store in=\idf@f@rev,
+  notes/.store in=\idf@f@notes, status/.store in=\idf@f@status,
+  reader/.store in=\idf@f@reader, reader date/.store in=\idf@f@readerdate,
+  context/.store in=\idf@f@context, used at/.store in=\idf@f@usedat,
+  node/.store in=\idf@f@node, title/.store in=\idf@f@title,
+  number/.store in=\idf@f@number}
+\newcommand\IdefFrame[1][]{\idf@frametrue\pgfqkeys{/idef/frame}{#1}}
+\def\idf@chk#1#2{{\setlength\fboxsep{0pt}\setlength\fboxrule{.4pt}\ifx\idf@f@status#1\fbox{\rule{0pt}{1.1ex}\rule{1.1ex}{1.1ex}}\else\fbox{\rule{0pt}{1.1ex}\rule{1.1ex}{0pt}}\fi}\,#2}
+\def\idf@cell#1#2{\node[anchor=north west,inner sep=2pt,font=\tiny,text=black!65]
+  at (#1) {\textsc{\csname idf@l@#2\endcsname}};}
+\def\idf@drawframe{\ifidf@frame
+  \path let \p1=(current bounding box.south west),\p2=(current bounding box.north east),
+        \n1={max(\x2-\x1+1cm,16cm)},\n2={(\x1+\x2)/2},\n3={\n2-\n1/2},\n4={\n2+\n1/2},
+        \n5={\y2+.4cm},\n6={\y2+2.2cm},\n7={\y1-.4cm},\n8={\y1-1.4cm},
+        \n9={(\n6+\n5)/2} in
+    [draw,line width=.7pt] (\n3,\n8) rectangle (\n4,\n6)
+    [line width=.5pt] (\n3,\n5) -- (\n4,\n5) (\n3,\n7) -- (\n4,\n7)
+    [line width=.3pt] (\n3,\n9) -- (\n4,\n9)
+    ({\n3+.40*\n1},\n5) -- ({\n3+.40*\n1},\n6)
+    ({\n3+.78*\n1},\n5) -- ({\n3+.78*\n1},\n6)
+    ({\n3+.20*\n1},\n5) -- ({\n3+.20*\n1},\n9)
+    ({\n3+.20*\n1},\n9) -- ({\n3+.20*\n1},\n6)
+    ({\n3+.89*\n1},\n9) -- ({\n3+.89*\n1},\n6)
+    ({\n3+.25*\n1},\n8) -- ({\n3+.25*\n1},\n7)
+    ({\n3+.40*\n1},\n8) -- ({\n3+.40*\n1},\n7)
+    ({\n3+.85*\n1},\n8) -- ({\n3+.85*\n1},\n7)
+    node[anchor=north west,inner sep=3pt,font=\scriptsize,align=left] at (\n3,\n6)
+      {{\tiny\textsc{Author}}\\\idf@f@author}
+    node[anchor=north west,inner sep=3pt,font=\scriptsize,align=left] at ({\n3+.20*\n1},\n6)
+      {{\tiny\textsc{Date}}\\\idf@f@date}
+    node[anchor=north west,inner sep=3pt,font=\scriptsize,align=left] at (\n3,\n9)
+      {{\tiny\textsc{Project}}\\\idf@f@project}
+    node[anchor=north west,inner sep=3pt,font=\scriptsize,align=left] at ({\n3+.20*\n1},\n9)
+      {{\tiny\textsc{Rev}}\\\idf@f@rev}
+    node[anchor=north west,inner sep=3pt,font=\scriptsize,align=left] at ({\n3+.40*\n1},\n6)
+      {{\tiny\textsc{Notes}}\\\idf@f@notes}
+    node[anchor=north west,inner sep=3pt,font=\tiny,align=left] at ({\n3+.40*\n1},\n9)
+      {\textsc{Status}\\[1pt]\def\idf@a{working}\def\idf@b{draft}\def\idf@c@{recommended}\def\idf@d{publication}%
+       \idf@chk\idf@a{Working}\ \idf@chk\idf@b{Draft}\ \idf@chk\idf@c@{Recommended}\ \idf@chk\idf@d{Publication}}
+    node[anchor=north west,inner sep=3pt,font=\scriptsize,align=left] at ({\n3+.78*\n1},\n6)
+      {{\tiny\textsc{Reader}}\\\idf@f@reader}
+    node[anchor=north west,inner sep=3pt,font=\scriptsize,align=left] at ({\n3+.89*\n1},\n6)
+      {{\tiny\textsc{Date}}\\\idf@f@readerdate}
+    node[anchor=north west,inner sep=3pt,font=\scriptsize,align=left] at ({\n3+.78*\n1},\n9)
+      {{\tiny\textsc{Context}}\\\idf@f@context}
+    node[anchor=north west,inner sep=3pt,font=\scriptsize,align=left] at (\n3,\n7)
+      {{\tiny\textsc{Used at}}\\\idf@f@usedat}
+    node[anchor=north west,inner sep=3pt,font=\scriptsize,align=left] at ({\n3+.25*\n1},\n7)
+      {{\tiny\textsc{Node}}\\\idf@f@node}
+    node[anchor=north west,inner sep=3pt,font=\scriptsize,align=left] at ({\n3+.40*\n1},\n7)
+      {{\tiny\textsc{Title}}\\\idf@f@title}
+    node[anchor=north west,inner sep=3pt,font=\scriptsize\bfseries,align=left] at ({\n3+.85*\n1},\n7)
+      {{\tiny\textsc{Number}}\\\idf@f@number};
+  \fi}
+\newenvironment{idefzero}[1][]{\global\advance\idf@pic by 1\relax\begin{modeltexpicture}[#1]\idf@framefalse
+  \@for\idf@k:=\idf@fkeys\do{\expandafter\def\csname idf@f@\idf@k\endcsname{}}}{\idf@drawframe\end{modeltexpicture}}
 \newcommand\IdefFunction[3][]{\modeltexMake{idef box}{#1}{#2}{#3}}
 %    \end{modeltexmanualcode}
 % ICOM and call boundary arrows.
