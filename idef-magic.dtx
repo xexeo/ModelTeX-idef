@@ -1,0 +1,43 @@
+% \iffalse meta-comment
+%
+% idef-magic.dtx -- IDEF diagrams (IDEF0, IDEF1X, IDEF3 and the rest of the family) with TikZ
+% Copyright (C) 2026 Geraldo Xexéo
+% Distributed under the LaTeX Project Public License (LPPL), version 1.3c or later.
+%
+% WORK IN PROGRESS. Run  latex idef-magic.ins  to generate idef-magic.sty (the .ins is by hand).
+% \fi
+%
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage{idef-magic}
+\begin{document}
+  \DocInput{idef-magic.dtx}
+\end{document}
+%</driver>
+% \fi
+%
+% \GetFileInfo{idef-magic.sty}
+% \title{The \textsf{idef-magic} package}
+% \author{Geraldo Xexéo}
+% \maketitle
+% \begin{abstract}\noindent IDEF diagrams (IDEF0, IDEF1X, IDEF3 and the rest of the family): the whole IDEF collection. Work in progress; the planned design has an easy
+% language and a TikZ language, and uses \textsf{base-magic} for nodes, links and arrow labels.
+% \end{abstract}
+% \StopEventually{}
+% \section{Implementation}
+% \iffalse
+%<*package>
+% \fi
+%    \begin{macrocode}
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{idef-magic}[2026/12/19 v0.0.1 IDEF diagrams (IDEF0, IDEF1X, IDEF3 and the rest of the family) with TikZ (work in progress)]
+\RequirePackage{base-magic}
+\bmagicDefaultRoute{straight}
+%    \end{macrocode}
+% \iffalse
+%</package>
+% \fi
+% \Finale
+\endinput
