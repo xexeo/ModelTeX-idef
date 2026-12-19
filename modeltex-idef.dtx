@@ -15,6 +15,11 @@
 \ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
 \usepackage{lmodern}
 \usepackage{modeltex-idef}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,firstnumber=last,xleftmargin=2em}
+\DefineVerbatimEnvironment{modeltexmanualexample}{Verbatim}
+  {fontsize=\footnotesize,breaklines,breakanywhere,gobble=2}
 \begin{document}
   \DocInput{modeltex-idef.dtx}
 \end{document}
@@ -39,7 +44,7 @@
 % \end{abstract}
 %
 % \section{IDEF0: Functional modeling}
-% \begin{verbatim}
+% \begin{modeltexmanualexample}
 % \begin{idefzero}
 %   \IdefFunction[at={(0,2.8)},number=A1]{a}{Receive order}
 %   \IdefFunction[at={(6.4,0)},number=A2]{b}{Ship order}
@@ -51,7 +56,7 @@
 %   \IdefCall{b}{ERP}
 %   \IdefFlow[route=hvh,label pos=e]{a.east}{b.west}{Approved order}
 % \end{idefzero}
-% \end{verbatim}
+% \end{modeltexmanualexample}
 %
 % \subsection{Boxes and ICOM arrows}
 % \DescribeMacro{\IdefFunction}\cs{IdefFunction}\oarg{keys}\marg{id}\marg{name} draws an activity box
@@ -170,15 +175,15 @@
 % \iffalse
 %<*package>
 % \fi
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{modeltex-idef}[2026/12/19 v0.2.0 IDEF diagrams (IDEF0, IDEF1, IDEF1X, IDEF3, IDEF5) with TikZ]
 \RequirePackage{modeltex-base}
 \usetikzlibrary{calc,shapes.geometric,decorations.markings}
 \modeltexDefaultRoute{hv}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Optional \textsf{modeltex-er} integration for IDEF1 and IDEF1X.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \newif\ifidf@haser
 \IfFileExists{modeltex-er.sty}{\idf@hasertrue\RequirePackage{modeltex-er}}{\idf@haserfalse}
 \ifidf@haser
@@ -189,9 +194,9 @@
   \newenvironment{idefonex}[1][]{\begin{modeltexpicture}[#1]}{\end{modeltexpicture}}
   \newenvironment{idefone}[1][]{\begin{modeltexpicture}[#1]}{\end{modeltexpicture}}
 \fi
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Internal state and IDEF0 styles, including tunnel parenthesis markings.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \newcount\idf@c
 \newcount\idf@pic
 \def\modeltexNum{}\def\idf@y{0}\def\idf@x{0}
@@ -210,15 +215,15 @@
   idef tunnel source/.style={decoration={markings,mark=at position 10pt with {\idf@tunmark}},postaction={decorate}},
   idef tunnel target/.style={decoration={markings,mark=at position -12pt with {\idf@tunmark}},postaction={decorate}},
   idef tunnel both/.style={decoration={markings,mark=at position 10pt with {\idf@tunmark},mark=at position -12pt with {\idf@tunmark}},postaction={decorate}}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Environment \texttt{idefzero} and \cs{IdefFunction}. Each \texttt{idefzero} increments \cs{idf@pic}
 % so ICOM arrow counters never collide across diagrams.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \newenvironment{idefzero}[1][]{\global\advance\idf@pic by 1\relax\begin{modeltexpicture}[#1]}{\end{modeltexpicture}}
 \newcommand\IdefFunction[3][]{\modeltexMake{idef box}{#1}{#2}{#3}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % ICOM and call boundary arrows.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\idf@next#1#2{%
   \expandafter\ifx\csname idf@n@\the\idf@pic @#1@#2\endcsname\relax\idf@c=1
   \else\idf@c=\csname idf@n@\the\idf@pic @#1@#2\endcsname\relax\advance\idf@c by 1 \fi
@@ -298,9 +303,9 @@
 \newcommand\IdefOutput[3][]{\idf@icom{O}{#1}{#2}{#3}}
 \newcommand\IdefMechanism[3][]{\idf@icom{M}{#1}{#2}{#3}}
 \newcommand\IdefCall[3][]{\idf@icom{Call}{#1}{#2}{#3}}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % Inter-activity flows (\cs{IdefFlow}), supporting \texttt{hvh}, \texttt{vhv}, anchor shifts, and tunneling.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\idf@froute{}\def\idf@fturn{0.5}\def\idf@fbend{20}\def\idf@fshift{}\def\idf@tshift{}
 \def\idf@ftun{}\def\idf@fleg{mid}\def\idf@fstyle{}
 \pgfqkeys{/idef/flow}{
@@ -370,9 +375,9 @@
     \expandafter\modeltexLink\expandafter[\idf@lopts]{\idf@fa}{\idf@fb}{#4}%
   \fi\fi
   \endgroup}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % IDEF3 and IDEF5 styles and commands.
-%    \begin{macrocode}
+%    \begin{modeltexmanualcode}
 \def\idf@jt{and}\def\idf@sync{0}\def\idf@jnum{}\def\idf@jcol{}
 \pgfqkeys{/idef/junction}{
   at/.store in=\idf@at,
@@ -523,7 +528,7 @@
   \edef\idf@lopts{\idf@trrt style={\ifnum\idf@trstrong=1 idef transition strong\else idef transition\fi\unexpanded\expandafter{\idf@trrest}}}%
   \expandafter\modeltexLink\expandafter[\idf@lopts]{#2}{#3}{#4}%
   \endgroup}
-%    \end{macrocode}
+%    \end{modeltexmanualcode}
 % \iffalse
 %</package>
 % \fi
