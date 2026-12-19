@@ -3,31 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>idef-magic — Diagramas da Família IDEF para LaTeX e TikZ</title>
-  <meta name="description" content="Diagramas da família IDEF (IDEF0, IDEF1X, IDEF3 e demais métodos) para LaTeX e TikZ.">
+  <title>modeltex-idef — Diagramas da Família IDEF para LaTeX e TikZ</title>
+  <meta name="description" content="Diagramas da família IDEF (IDEF0, IDEF1X, IDEF3, IDEF5) para LaTeX e TikZ.">
   <meta name="author" content="Geraldo Xexéo">
-  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/idef-magic/">
-  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/idef-magic/pt/">
+  <link rel="alternate" hreflang="en" href="https://xexeo.github.io/ModelTeX-idef/">
+  <link rel="alternate" hreflang="pt-BR" href="https://xexeo.github.io/ModelTeX-idef/pt/">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
+  <div class="mtx-bar" id="modeltex-bar"><div class="wrap mtx-inner"><a class="mtx-brand" href="https://xexeo.github.io/ModelTeX/pt/">ModelTeX</a><span class="mtx-tag">Diagramas para LaTeX e TikZ</span><span class="mtx-links" aria-label="Todos os pacotes"><a href="https://xexeo.github.io/ModelTeX-bpmn/pt/">BPMN</a><a href="https://xexeo.github.io/ModelTeX-uml/pt/">UML</a><a href="https://xexeo.github.io/ModelTeX-er/pt/">ER</a><a href="https://xexeo.github.io/ModelTeX-dfd/pt/">DFD</a><a href="https://xexeo.github.io/ModelTeX-idef/pt/">IDEF</a><a href="https://xexeo.github.io/ModelTeX-pertcpm/pt/">PERT/CPM</a><a href="https://xexeo.github.io/ModelTeX-aris/pt/">ARIS</a><a href="https://xexeo.github.io/ModelTeX-organogram/pt/">Organogram</a><a href="https://xexeo.github.io/ModelTeX-archimate/pt/">ArchiMate</a></span></div></div>
   <header class="site-header">
     <div class="wrap nav">
       <a class="nav-brand" href="./">
-        <img src="../favicon.svg" alt="idef-magic icon">
-        <span>idef<span class="suffix">-magic</span></span>
+        <img src="../favicon.svg" alt="modeltex-idef icon">
+        <span>ModelTeX<span class="suffix">-idef</span></span>
       </a>
       <nav class="nav-links">
         <a href="#overview">Visão Geral</a>
+        <a href="#examples">Exemplos</a>
         <a href="#languages">Linguagens</a>
         <a href="#install">Instalação</a>
         <a href="#family">Família</a>
-        <a class="nav-hub" href="https://xexeo.github.io/modeltex/pt/">ModelTeX</a>
-        <a href="https://github.com/xexeo/idef-magic" rel="noopener" target="_blank">GitHub ↗</a>
+        <a class="nav-hub" href="https://xexeo.github.io/ModelTeX/pt/">ModelTeX</a>
+        <a href="https://github.com/xexeo/ModelTeX-idef" rel="noopener" target="_blank">GitHub ↗</a>
         <span class="lang-switch" aria-label="Language">
-          <a href="../">EN</a>
-          <a href="./" aria-current="page">PT-BR</a>
+          <a href="../"><span class="flag flag-us"></span>EN</a>
+          <a href="./" aria-current="page"><span class="flag flag-br"></span>PT-BR</a>
         </span>
       </nav>
     </div>
@@ -37,18 +39,19 @@
     <section class="hero">
       <div class="wrap">
         <div class="hero-logo-wrap">
-          <img class="hero-logo" src="../logo.png" alt="idef-magic logo">
+          <img class="hero-logo" src="../logo.png" alt="modeltex-idef logo">
         </div>
         <div class="badges">
-          <span class="badge wip">Em Desenvolvimento</span>
+          <span class="badge stable">v0.2.0</span>
           <span class="badge neutral">LaTeX / TikZ</span>
           <span class="badge neutral">LPPL 1.3c</span>
         </div>
         <h1>Diagramas IDEF para LaTeX, desenhados com TikZ</h1>
-        <p class="lead">Um pacote LaTeX/TikZ unificado para a família IDEF — abrangendo modelagem funcional IDEF0 (setas ICOM), modelagem de dados IDEF1X, captura de processos IDEF3 e extensões.</p>
+        <p class="lead">Um pacote LaTeX/TikZ unificado para a família IDEF — abrangendo modelagem funcional IDEF0 (setas ICOM, chamada e túnel), captura de processos IDEF3, esquemas ontológicos IDEF5 e integração IDEF1/IDEF1X.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/xexeo/idef-magic" rel="noopener" target="_blank">Código no GitHub ↗</a>
-          <a class="btn btn-secondary" href="https://xexeo.github.io/modeltex/pt/">Catálogo ModelTeX ↗</a>
+          <a class="btn btn-primary" href="../manual.pdf">Manual (PDF)</a>
+          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-idef" rel="noopener" target="_blank">Código no GitHub ↗</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/pt/">Catálogo ModelTeX ↗</a>
         </div>
       </div>
     </section>
@@ -56,77 +59,101 @@
     <section class="alt" id="overview">
       <div class="wrap">
         <h2 class="sec-title">O que é</h2>
-        <p class="sec-sub">Parte da família ModelTeX, construído sobre o base-magic para roteamento, layout e posicionamento consistente de rótulos.</p>
+        <p class="sec-sub">Parte da família ModelTeX, construído sobre o <code>modeltex-base</code> para roteamento, âncoras e posicionamento consistente de rótulos.</p>
         <div class="cards-3">
           <article class="card">
             <span class="pill-tag">IDEF0</span>
             <h3>Modelagem funcional e ICOM</h3>
-            <p>Caixas de atividade com Entradas, Controles, Saídas e Mecanismos conectados de forma limpa a cada face.</p>
-          </article>
-          <article class="card">
-            <span class="pill-tag">IDEF1X</span>
-            <h3>Modelagem de informação</h3>
-            <p>Entidades independentes e dependentes, relacionamentos identificadores e não identificadores e migração de chaves.</p>
+            <p>Caixas de atividade com código de nó (A0, A1, A2…), Entradas, Controles, Saídas, Mecanismos, setas de chamada, parênteses de túnel <code>( )</code> e fluxos ortogonais.</p>
           </article>
           <article class="card">
             <span class="pill-tag">IDEF3</span>
             <h3>Captura de processos</h3>
-            <p>Unidades de Comportamento (UOB), junções (AND, OR, XOR) e redes de transição de estado de objetos.</p>
+            <p>Unidades de Comportamento (UOB) com IDs, junções síncronas e assíncronas (AND, OR, XOR), ligações de precedência, relacionais e de fluxo de objetos, além de referentes e estados.</p>
+          </article>
+          <article class="card">
+            <span class="pill-tag">IDEF5 &amp; IDEF1X</span>
+            <h3>Ontologias e dados</h3>
+            <p>Tipos (círculos e ovais), indivíduos, relações rotuladas ou em caixa, herança de subtipos, ligações parte-de, transições de estado e IDEF1/1X via <code>modeltex-er</code>.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="languages">
+    <section id="examples">
+      <div class="wrap">
+        <h2 class="sec-title">Exemplos renderizados</h2>
+        <p class="sec-sub">Compilados diretamente de <code>examples/ex-idef0.tex</code>, <code>examples/ex-idef3.tex</code> e <code>examples/ex-idef5.tex</code> com LuaLaTeX.</p>
+        <div class="cards-3">
+          <article class="card">
+            <span class="pill-tag">IDEF0</span>
+            <h3>Decomposição A0 e túnel</h3>
+            <figure style="margin:12px 0 0;"><img src="../ex-idef0.png" alt="Exemplo de decomposição IDEF0 A0" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
+          </article>
+          <article class="card">
+            <span class="pill-tag">IDEF3</span>
+            <h3>Fluxo, junções e referente</h3>
+            <figure style="margin:12px 0 0;"><img src="../ex-idef3.png" alt="Exemplo de fluxo de processo IDEF3" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
+          </article>
+          <article class="card">
+            <span class="pill-tag">IDEF5</span>
+            <h3>Esquema ontológico e relações</h3>
+            <figure style="margin:12px 0 0;"><img src="../ex-idef5.png" alt="Exemplo de esquema ontológico IDEF5" style="width:100%;height:auto;border-radius:6px;background:#fff;padding:6px;border:1px solid #e2e8f0;"></figure>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="languages">
       <div class="wrap">
         <h2 class="sec-title">Arquitetura em duas linguagens</h2>
-        <p class="sec-sub">Como todos os pacotes da família ModelTeX, o <code>idef-magic</code> oferece tanto uma sintaxe de alto nível quanto primitivas TikZ componíveis.</p>
+        <p class="sec-sub">Como todos os pacotes da família ModelTeX, o <code>modeltex-idef</code> oferece tanto uma sintaxe declarativa concisa quanto primitivas TikZ componíveis.</p>
         <div class="cards-2">
           <article class="card">
             <span class="pill-tag">Camada 1</span>
             <h3>Linguagem fácil</h3>
-            <p>Comandos curtos e declarativos pensados para leitura natural em artigos, livros e apresentações, com posicionamento limpo e convenções sensatas.</p>
+            <p>Comandos curtos e declarativos (<code>\IdefFunction</code>, <code>\IdefUob</code>, <code>\IdefJunction</code>, <code>\IdefReferent</code>, <code>\IdefKind</code>, <code>\IdefRelation</code>) pensados para artigos, livros e apresentações.</p>
           </article>
           <article class="card">
             <span class="pill-tag">Camada 2</span>
             <h3>Linguagem TikZ</h3>
-            <p>Estilos, formas e macros TikZ sobre os quais a linguagem fácil é construída — permitindo misturar TikZ puro livremente sempre que um diagrama exigir ajuste fino.</p>
+            <p>Estilos e macros TikZ (<code>idef box</code>, <code>idef uob</code>, <code>idef referent</code>, <code>idef kind</code>, <code>idef transition</code>) para ajuste fino direto sempre que necessário.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="alt" id="install">
+    <section id="install">
       <div class="wrap">
         <h2 class="sec-title">Instalação e código-fonte</h2>
-        <p class="sec-sub">Tudo vem de um único arquivo de programação literária, <code>idef-magic.dtx</code>. Execute <code>latex idef-magic.ins</code> para gerar <code>idef-magic.sty</code> e <code>lualatex idef-magic.dtx</code> para compilar o manual. Requer <code>base-magic</code>. Licença: LPPL 1.3c.</p>
-        <pre><code>latex idef-magic.ins
-lualatex idef-magic.dtx</code></pre>
+        <p class="sec-sub">Tudo vem de um único arquivo de programação literária, <code>modeltex-idef.dtx</code>. Execute <code>latex modeltex-idef.ins</code> para gerar <code>modeltex-idef.sty</code> e <code>lualatex modeltex-idef.dtx</code> para compilar o manual. Requer <code>modeltex-base</code>. Licença: LPPL 1.3c.</p>
+        <pre><code>latex modeltex-idef.ins
+lualatex modeltex-idef.dtx</code></pre>
       </div>
     </section>
 
-    <section id="family">
+    <section class="alt" id="family">
       <div class="wrap">
         <h2 class="sec-title">A família ModelTeX</h2>
-        <p class="sec-sub">Todos os pacotes compartilham a mesma filosofia visual e o núcleo comum <code>base-magic</code>.</p>
+        <p class="sec-sub">Todos os pacotes compartilham a mesma filosofia visual e o núcleo comum <code>modeltex-base</code>.</p>
         <div class="family-pills">
-          <a class="family-pill hub" href="https://xexeo.github.io/modeltex/pt/">ModelTeX</a>
-          <a class="family-pill" href="https://xexeo.github.io/uml-magic/">uml-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/bpmnx/">bpmnx</a>
-          <a class="family-pill" href="https://xexeo.github.io/base-magic/pt/">base-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/er-magic/pt/">er-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/dfd-magic/pt/">dfd-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/pertcpm-magic/pt/">pertcpm-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/aris-magic/pt/">aris-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/organograma-magic/pt/">organograma-magic</a>
-          <a class="family-pill" href="https://xexeo.github.io/archmate-magic/pt/">archmate-magic</a>
+          <a class="family-pill hub" href="https://xexeo.github.io/ModelTeX/pt/">ModelTeX</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-uml/">modeltex-uml</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-bpmn/">modeltex-bpmn</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-base/pt/">modeltex-base</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-er/pt/">modeltex-er</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-dfd/pt/">modeltex-dfd</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-pertcpm/pt/">modeltex-pertcpm</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-aris/pt/">modeltex-aris</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-organogram/pt/">modeltex-organogram</a>
+          <a class="family-pill" href="https://xexeo.github.io/ModelTeX-archimate/pt/">modeltex-archimate</a>
         </div>
       </div>
     </section>
   </main>
 
   <div class="ai-note">
-    <div class="wrap">Por Geraldo Xexéo (PESC/COPPE/UFRJ). Declaração de uso de IA: estrutura do pacote escrita por Claude Sonnet 5.5 via Claude Code (19/12/2026); página bilíngue aprimorada com auxílio de IA; revisão humana pendente.</div>
+    <div class="wrap">Por Geraldo Xexéo (PESC/COPPE/UFRJ). Declaração de uso de IA: estrutura do pacote escrita por Claude Sonnet 5.5 via Claude Code (19/12/2026); extensões v0.2.0, exemplos e documentação bilíngue atualizados com auxílio de IA (19/12/2026); revisão humana pendente.</div>
   </div>
 
   <script src="https://xexeo.github.io/assets/footer.js" defer></script>
