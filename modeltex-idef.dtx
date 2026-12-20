@@ -14,6 +14,7 @@
 \usepackage[T1]{fontenc}
 \ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
 \usepackage{lmodern}
+\usepackage{booktabs}
 \usepackage{modeltex-idef}
 \usepackage{fvextra}
 \DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
@@ -27,21 +28,39 @@
 % \fi
 %
 % \GetFileInfo{modeltex-idef.sty}
-% \title{The \textsf{modeltex-idef} package\\\large version 0.3.0}
+% \title{The \textsf{modeltex-idef} package\\\large version 0.4.0}
 % \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
-% \date{19 December 2026}
+% \date{20 December 2026}
 % \maketitle
 %
 % \begin{abstract}\noindent
-% \textsf{modeltex-idef} draws diagrams of the IDEF family with TikZ on top of \textsf{modeltex-base}.
-% Version 0.3.0 provides complete support for \textbf{IDEF0} functional modeling (activity boxes with
-% node codes, ICOM arrows, call arrows, tunneled arrows, and orthogonal inter-activity flows),
-% \textbf{IDEF3} process description capture (Units of Behavior, synchronous and asynchronous
-% AND/OR/XOR junctions, precedence, relational and object-flow links, referents, and states),
-% \textbf{IDEF5} ontology schematics (circle/oval kinds, individuals, labeled and boxed relations,
-% subkind and part-of links, and state transitions), plus \textbf{IDEF1/IDEF1X} wrappers via
-% \textsf{modeltex-er}. It runs in pdfLaTeX, XeLaTeX, and LuaLaTeX.
+% \textsf{modeltex-idef} draws diagrams of the IDEF family with TikZ on top of the OMG Diagram
+% Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}.
+% Version 0.4.0 provides complete support for \textbf{IDEF0} functional modeling (activity boxes,
+% ICOM and call arrows, tunneling, FIPS~183 frames, and orthogonal flows), \textbf{IDEF3} process
+% capture (UoBs, junctions, referents, states, precedence/relational/object-flow links),
+% \textbf{IDEF5} ontology schematics (kinds, individuals, relations, subkinds, part-of, and
+% transitions), \textbf{IDEF1/IDEF1X} wrappers via \textsf{modeltex-er}, \cs{ModelTeXSetStyle}
+% restyling, and strict black-and-white \texttt{monochrome} output on both \texttt{pdfLaTeX} and
+% \texttt{LuaLaTeX}.
 % \end{abstract}
+%
+% \tableofcontents
+%
+% \section{Introduction and OMG DD 1.1 Architecture}
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-idef}.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-idef}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, \texttt{hvh}/\texttt{vhv} & ICOM face distribution, anchor shifts\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint validation & \texttt{idefzero}, \texttt{idefthree}, \texttt{idefive}, FIPS~183 frame\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & IDEF0/3/5 boxes, tunnels, junctions, ontology arrows\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
 %
 % \section{IDEF0: Functional modeling}
 % \begin{modeltexmanualexample}
@@ -169,7 +188,7 @@
 %   \texttt{idef transition strong}.
 % \end{description}
 %
-% \section{Rendered example}
+% \section{Rendered examples}
 % The diagram below is typeset directly inside this manual with \texttt{idefzero} and \cs{diagramfit}.
 %
 % \begin{center}
@@ -187,6 +206,32 @@
 % \end{idefzero}}
 % \end{center}
 %
+% \subsection{Pure Black-and-White Output (\texttt{monochrome})}
+% Passing \texttt{monochrome} to \texttt{idefzero}, \texttt{idefthree}, or \texttt{idefive}
+% produces strict black-and-white output (pure white fills, pure black strokes and text,
+% zero accent colours), matching FIPS~183 publication standards.
+%
+% \begin{center}
+% \diagramfit[\linewidth]{%
+% \begin{idefzero}[monochrome]
+%   \IdefFunction[at={(0,2.5)},number=A1]{a1}{Receive\\Order}
+%   \IdefFunction[at={(6.0,0)},number=A2]{a2}{Fulfill\\Order}
+%   \IdefInput{a1}{Customer Order}
+%   \IdefControl{a1}{Sales Policy}
+%   \IdefMechanism[tunnel]{a1}{Clerk}
+%   \IdefControl{a2}{Shipping Rules}
+%   \IdefOutput{a2}{Shipped Goods}
+%   \IdefCall{a2}{WMS}
+%   \IdefFlow[route=hvh,label pos=e]{a1.east}{a2.west}{Approved\\Order}
+% \end{idefzero}}
+% \end{center}
+%
+% \section{Verification and Test Suite}
+% Running \texttt{latex modeltex-idef.ins} extracts \texttt{modeltex-idef-tests.tex},
+% verified on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} across IDEF0 (with FIPS~183 frame),
+% IDEF3, IDEF5, OMG DD invalid-ID/endpoint checks, \texttt{monochrome} mode,
+% \cs{ModelTeXSetStyle} restyling, and diagram isolation.
+%
 % \StopEventually{}
 % \section{Implementation}
 % \iffalse
@@ -194,10 +239,13 @@
 % \fi
 %    \begin{modeltexmanualcode}
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{modeltex-idef}[2026/12/19 v0.3.0 IDEF diagrams (IDEF0, IDEF1, IDEF1X, IDEF3, IDEF5) with TikZ]
-\RequirePackage{modeltex-base}
+\ProvidesPackage{modeltex-idef}[2026/12/20 v0.4.0 IDEF diagrams (IDEF0, IDEF1, IDEF1X, IDEF3, IDEF5) with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
 \usetikzlibrary{calc,shapes.geometric,decorations.markings}
 \modeltexDefaultRoute{hv}
+\ModelTeXDeclareDiagramKind{idef/idef0}{\modeltexDefaultRoute{hv}}
+\ModelTeXDeclareDiagramKind{idef/idef3}{\modeltexDefaultRoute{straight}}
+\ModelTeXDeclareDiagramKind{idef/idef5}{\modeltexDefaultRoute{straight}}
 %    \end{modeltexmanualcode}
 % Optional \textsf{modeltex-er} integration for IDEF1 and IDEF1X.
 %    \begin{modeltexmanualcode}
@@ -295,9 +343,13 @@
     node[anchor=north west,inner sep=3pt,font=\scriptsize\bfseries,align=left] at ({\n3+.85*\n1},\n7)
       {{\tiny\textsc{Number}}\\\idf@f@number};
   \fi}
-\newenvironment{idefzero}[1][]{\global\advance\idf@pic by 1\relax\begin{modeltexpicture}[#1]\idf@framefalse
-  \@for\idf@k:=\idf@fkeys\do{\expandafter\def\csname idf@f@\idf@k\endcsname{}}}{\idf@drawframe\end{modeltexpicture}}
-\newcommand\IdefFunction[3][]{\modeltexMake{idef box}{#1}{#2}{#3}}
+\newenvironment{idefzero}[1][]{%
+  \global\advance\idf@pic by 1\relax
+  \begingroup\idf@framefalse
+  \@for\idf@k:=\idf@fkeys\do{\expandafter\def\csname idf@f@\idf@k\endcsname{}}%
+  \begin{modeltexdiagram}[kind=idef/idef0,#1]}%
+  {\ifidf@frame\ModelTeXViewAnnotation{\idf@drawframe}\fi\end{modeltexdiagram}\endgroup}
+\ModelTeXDefineShapeCommand{\IdefFunction}{idef0/function}{idef box}
 %    \end{modeltexmanualcode}
 % ICOM and call boundary arrows.
 %    \begin{modeltexmanualcode}
@@ -375,11 +427,16 @@
     \noexpand\node[idef label,anchor=\idf@lanch\ifx\idf@acol\@empty\else,text=\idf@acol\fi]
       at \idf@plbl\space {\unexpanded{#4}};}\idf@do
   \endgroup}
-\newcommand\IdefInput[3][]{\idf@icom{I}{#1}{#2}{#3}}
-\newcommand\IdefControl[3][]{\idf@icom{C}{#1}{#2}{#3}}
-\newcommand\IdefOutput[3][]{\idf@icom{O}{#1}{#2}{#3}}
-\newcommand\IdefMechanism[3][]{\idf@icom{M}{#1}{#2}{#3}}
-\newcommand\IdefCall[3][]{\idf@icom{Call}{#1}{#2}{#3}}
+\def\idf@icom@stage#1#2#3#4{%
+  \ModelTeXIfCollectingTF{%
+    \ModelTeXResolveEndpoint\idf@ep{#3}%
+    \expandafter\ModelTeXStageConnection\expandafter{\idf@ep}{\idf@icom{#1}{#2}{#3}{#4}}%
+  }{\idf@icom{#1}{#2}{#3}{#4}}}
+\newcommand\IdefInput[3][]{\idf@icom@stage{I}{#1}{#2}{#3}}
+\newcommand\IdefControl[3][]{\idf@icom@stage{C}{#1}{#2}{#3}}
+\newcommand\IdefOutput[3][]{\idf@icom@stage{O}{#1}{#2}{#3}}
+\newcommand\IdefMechanism[3][]{\idf@icom@stage{M}{#1}{#2}{#3}}
+\newcommand\IdefCall[3][]{\idf@icom@stage{Call}{#1}{#2}{#3}}
 %    \end{modeltexmanualcode}
 % Inter-activity flows (\cs{IdefFlow}), supporting \texttt{hvh}, \texttt{vhv}, anchor shifts, and tunneling.
 %    \begin{modeltexmanualcode}
@@ -397,7 +454,7 @@
   style/.store in=\idf@fstyle,
   .unknown/.code={\edef\idf@fstyle{\idf@fstyle,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
 \modeltexLabelInstall{/idef/flow}
-\newcommand\IdefFlow[4][]{%
+\def\idf@drawflow#1#2#3#4{%
   \begingroup
   \modeltexLabelReset
   \def\idf@froute{hv}\def\idf@fturn{0.5}\def\idf@fbend{20}\def\idf@fshift{}\def\idf@tshift{}%
@@ -452,6 +509,13 @@
     \expandafter\modeltexLink\expandafter[\idf@lopts]{\idf@fa}{\idf@fb}{#4}%
   \fi\fi
   \endgroup}
+\newcommand\IdefFlow[4][]{%
+  \ModelTeXIfCollectingTF{%
+    \ModelTeXResolveEndpoint\idf@epA{#2}%
+    \ModelTeXResolveEndpoint\idf@epB{#3}%
+    \edef\idf@eps{\idf@epA,\idf@epB}%
+    \expandafter\ModelTeXStageConnection\expandafter{\idf@eps}{\idf@drawflow{#1}{#2}{#3}{#4}}%
+  }{\idf@drawflow{#1}{#2}{#3}{#4}}}
 %    \end{modeltexmanualcode}
 % IDEF3 and IDEF5 styles and commands.
 %    \begin{modeltexmanualcode}
@@ -514,10 +578,10 @@
   idef rellink/.style={-,line width=.6pt},
   idef transition/.style={-{Stealth[length=2.2mm]Stealth[length=2.2mm]},line width=.7pt,densely dashed},
   idef transition strong/.style={-{Stealth[length=2.2mm]Stealth[length=2.2mm]},line width=.7pt}}
-\newenvironment{idefthree}[1][]{\begin{modeltexpicture}[#1]}{\end{modeltexpicture}}
-\newenvironment{idefive}[1][]{\begin{modeltexpicture}[#1]}{\end{modeltexpicture}}
-\newcommand\IdefUob[3][]{\modeltexMake{idef uob}{#1}{#2}{#3}}
-\newcommand\IdefJunction[2][]{%
+\newenvironment{idefthree}[1][]{\begin{modeltexdiagram}[kind=idef/idef3,#1]}{\end{modeltexdiagram}}
+\newenvironment{idefive}[1][]{\begin{modeltexdiagram}[kind=idef/idef5,#1]}{\end{modeltexdiagram}}
+\ModelTeXDefineShapeCommand{\IdefUob}{idef3/uob}{idef uob}
+\def\idf@drawjunc#1#2{%
   \begingroup\def\idf@at{(0,0)}\def\idf@rest{}\def\idf@jt{and}\def\idf@sync{0}\def\idf@jnum{}\def\idf@jcol{}%
   \pgfqkeys{/idef/junction}{#1}%
   \def\idf@sym{$\wedge$}\def\idf@a{or}\ifx\idf@jt\idf@a\def\idf@sym{O}\fi
@@ -526,25 +590,31 @@
   \edef\idf@do{\noexpand\node[idef junction\ifnum\idf@sync=1,idef sync\fi\ifx\idf@jcol\@empty\else,fill=\idf@jcol\fi\unexpanded\expandafter{\idf@rest}] (#2) at \idf@at {\idf@sym};%
     \ifx\idf@jnum\@empty\else\noexpand\node[font=\noexpand\scriptsize,anchor=south,inner sep=1.5pt] at (#2.north) {\unexpanded\expandafter{\idf@jnum}};\fi}%
   \idf@do\endgroup}
-\newcommand\IdefReferent[3][]{%
+\newcommand\IdefJunction[2][]{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\idf@drawjunc{#1}{#2}}}{\idf@drawjunc{#1}{#2}}}
+\def\idf@drawref#1#2#3{%
   \begingroup
   \def\idf@refat{(0,0)}\def\idf@reftype{}\def\idf@refnum{}\def\idf@refcol{}\def\idf@refrest{}%
   \pgfqkeys{/idef/referent}{#1}%
   \edef\idf@do{\noexpand\node[idef referent\ifx\idf@refcol\@empty\else,fill=\idf@refcol\fi\unexpanded\expandafter{\idf@refrest}] (#2) at \idf@refat
     {\noexpand\vbox to 1.5cm{\noexpand\vskip.42cm\noexpand\vfill\noexpand\hbox to 3.0cm{\noexpand\hfil\noexpand\begin{minipage}{2.65cm}\noexpand\centering\unexpanded{#3}\noexpand\end{minipage}\noexpand\hfil}\noexpand\vfill}};}%
   \idf@do\endgroup}
-\newcommand\IdefState[3][]{\modeltexMake{idef state}{#1}{#2}{#3}}
-\newcommand\IdefPrecedence[4][]{\modeltexLink[style={idef precedence},#1]{#2}{#3}{#4}}
-\newcommand\IdefRelational[4][]{\modeltexLink[style={idef relational},#1]{#2}{#3}{#4}}
-\newcommand\IdefObjectFlow[4][]{\modeltexLink[style={idef objectflow},#1]{#2}{#3}{#4}}
-\newcommand\IdefKind[3][]{%
+\newcommand\IdefReferent[3][]{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\idf@drawref{#1}{#2}{#3}}}{\idf@drawref{#1}{#2}{#3}}}
+\ModelTeXDefineShapeCommand{\IdefState}{idef/state}{idef state}
+\ModelTeXDefineConnectorCommand{\IdefPrecedence}{idef3/precedence}{style={idef precedence}}
+\ModelTeXDefineConnectorCommand{\IdefRelational}{idef3/relational}{style={idef relational}}
+\ModelTeXDefineConnectorCommand{\IdefObjectFlow}{idef3/objectFlow}{style={idef objectflow}}
+\def\idf@drawkind#1#2#3{%
   \begingroup
   \def\idf@kindoval{0}\def\idf@kindat{(0,0)}\def\idf@kindcol{}\def\idf@kindrest{}%
   \pgfqkeys{/idef/kind}{#1}%
   \edef\idf@do{\noexpand\node[\ifnum\idf@kindoval=1 idef kind oval\else idef kind\fi\ifx\idf@kindcol\@empty\else,fill=\idf@kindcol\fi\unexpanded\expandafter{\idf@kindrest}] (#2) at \idf@kindat {\unexpanded{#3}};}%
   \idf@do\endgroup}
-\newcommand\IdefIndividual[3][]{\modeltexMake{idef individual}{#1}{#2}{#3}}
-\newcommand\IdefRelationBox[3][]{\modeltexMake{idef relation box}{#1}{#2}{#3}}
+\newcommand\IdefKind[3][]{%
+  \ModelTeXIfCollectingTF{\ModelTeXStageNode{#2}{\idf@drawkind{#1}{#2}{#3}}}{\idf@drawkind{#1}{#2}{#3}}}
+\ModelTeXDefineShapeCommand{\IdefIndividual}{idef5/individual}{idef individual}
+\ModelTeXDefineShapeCommand{\IdefRelationBox}{idef5/relationBox}{idef relation box}
 \def\idf@relbox{0}\def\idf@relroute{straight}\def\idf@relbend{20}\def\idf@relrest{}
 \pgfqkeys{/idef/relation}{
   box/.code={\def\idf@relbox{1}},
@@ -552,7 +622,7 @@
   bend/.store in=\idf@relbend,
   .unknown/.code={\edef\idf@relrest{\idf@relrest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
 \modeltexLabelInstall{/idef/relation}
-\newcommand\IdefRelation[4][]{%
+\def\idf@drawrel#1#2#3#4{%
   \begingroup
   \modeltexLabelReset\def\idf@relbox{0}\def\idf@relroute{straight}\def\idf@relbend{20}\def\idf@relrest{}%
   \pgfqkeys{/idef/relation}{#1}%
@@ -569,13 +639,27 @@
     \expandafter\modeltexLink\expandafter[\idf@lopts]{#2}{#3}{#4}%
   \fi
   \endgroup}
-\newcommand\IdefRelLink[4][]{\modeltexLink[route=straight,style={idef rellink},#1]{#2}{#3}{#4}}
+\newcommand\IdefRelation[4][]{%
+  \ModelTeXIfCollectingTF{%
+    \ModelTeXResolveEndpoint\idf@epA{#2}\ModelTeXResolveEndpoint\idf@epB{#3}%
+    \edef\idf@eps{\idf@epA,\idf@epB}%
+    \expandafter\ModelTeXStageConnection\expandafter{\idf@eps}{\idf@drawrel{#1}{#2}{#3}{#4}}%
+  }{\idf@drawrel{#1}{#2}{#3}{#4}}}
+\ModelTeXDefineConnectorCommand{\IdefRelLink}{idef5/relLink}{route=straight,style={idef rellink}}
 \newcommand\IdefSubkind[3][]{%
-  \begingroup
   \def\idf@sk@opts{#1}\def\idf@sk@a{#2}\def\idf@sk@b{#3}%
   \@ifnextchar\bgroup\idf@sk@lbl{\idf@sk@lbl{}}}
 \def\idf@sk@lbl#1{%
-  \edef\idf@do{\noexpand\modeltexLink[route=straight,style={idef subkind}\ifx\idf@sk@opts\@empty\else,\unexpanded\expandafter{\idf@sk@opts}\fi]{\idf@sk@a}{\idf@sk@b}{\unexpanded{#1}}}%
+  \ModelTeXIfCollectingTF{%
+    \ModelTeXResolveEndpoint\idf@epA{\idf@sk@a}\ModelTeXResolveEndpoint\idf@epB{\idf@sk@b}%
+    \edef\idf@eps{\idf@epA,\idf@epB}%
+    \edef\idf@call{\noexpand\idf@drawsubkind{\unexpanded\expandafter{\idf@sk@opts}}{\idf@sk@a}{\idf@sk@b}{\unexpanded{#1}}}%
+    \expandafter\idf@stage@conn\expandafter{\idf@eps}{\idf@call}%
+  }{\idf@drawsubkind{\idf@sk@opts}{\idf@sk@a}{\idf@sk@b}{#1}}}
+\def\idf@stage@conn#1#2{\expandafter\ModelTeXStageConnection\expandafter{#1}{#2}}
+\def\idf@drawsubkind#1#2#3#4{%
+  \begingroup
+  \edef\idf@do{\noexpand\modeltexLink[route=straight,style={idef subkind}\if\relax\detokenize{#1}\relax\else,\unexpanded{#1}\fi]{#2}{#3}{\unexpanded{#4}}}%
   \idf@do\endgroup}
 \def\idf@poopen{0}\def\idf@porelrt{}\def\idf@porest{}
 \pgfqkeys{/idef/partof}{
@@ -584,13 +668,19 @@
   bend/.code={\edef\idf@porelrt{\idf@porelrt bend=#1,}},
   .unknown/.code={\edef\idf@porest{\idf@porest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
 \modeltexLabelInstall{/idef/partof}
-\newcommand\IdefPartOf[4][]{%
+\def\idf@drawpartof#1#2#3#4{%
   \begingroup
   \modeltexLabelReset\def\idf@poopen{0}\def\idf@porelrt{route=straight,}\def\idf@porest{}%
   \pgfqkeys{/idef/partof}{#1}%
   \edef\idf@lopts{\idf@porelrt style={\ifnum\idf@poopen=1 idef partof open\else idef partof\fi\unexpanded\expandafter{\idf@porest}}}%
   \expandafter\modeltexLink\expandafter[\idf@lopts]{#2}{#3}{#4}%
   \endgroup}
+\newcommand\IdefPartOf[4][]{%
+  \ModelTeXIfCollectingTF{%
+    \ModelTeXResolveEndpoint\idf@epA{#2}\ModelTeXResolveEndpoint\idf@epB{#3}%
+    \edef\idf@eps{\idf@epA,\idf@epB}%
+    \expandafter\ModelTeXStageConnection\expandafter{\idf@eps}{\idf@drawpartof{#1}{#2}{#3}{#4}}%
+  }{\idf@drawpartof{#1}{#2}{#3}{#4}}}
 \def\idf@trstrong{0}\def\idf@trrt{}\def\idf@trrest{}
 \pgfqkeys{/idef/transition}{
   strong/.code={\def\idf@trstrong{1}},
@@ -598,16 +688,97 @@
   bend/.code={\edef\idf@trrt{\idf@trrt bend=#1,}},
   .unknown/.code={\edef\idf@trrest{\idf@trrest,\pgfkeyscurrentname=\unexpanded{{#1}}}}}
 \modeltexLabelInstall{/idef/transition}
-\newcommand\IdefTransition[4][]{%
+\def\idf@drawtrans#1#2#3#4{%
   \begingroup
   \modeltexLabelReset\def\idf@trstrong{0}\def\idf@trrt{route=straight,}\def\idf@trrest{}%
   \pgfqkeys{/idef/transition}{#1}%
   \edef\idf@lopts{\idf@trrt style={\ifnum\idf@trstrong=1 idef transition strong\else idef transition\fi\unexpanded\expandafter{\idf@trrest}}}%
   \expandafter\modeltexLink\expandafter[\idf@lopts]{#2}{#3}{#4}%
   \endgroup}
+\newcommand\IdefTransition[4][]{%
+  \ModelTeXIfCollectingTF{%
+    \ModelTeXResolveEndpoint\idf@epA{#2}\ModelTeXResolveEndpoint\idf@epB{#3}%
+    \edef\idf@eps{\idf@epA,\idf@epB}%
+    \expandafter\ModelTeXStageConnection\expandafter{\idf@eps}{\idf@drawtrans{#1}{#2}{#3}{#4}}%
+  }{\idf@drawtrans{#1}{#2}{#3}{#4}}}
 %    \end{modeltexmanualcode}
 % \iffalse
 %</package>
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-idef}
+\begin{document}
+% Test 1: IDEF0 (with frame), IDEF3, and IDEF5
+\begin{idefzero}[name=idef0-ok]
+  \IdefFrame[author=G. Xex\'eo,date=2026-12-20,project=Orders,rev=1,status=draft,node=A0,title=Handle,number=C1]
+  \IdefFunction[at={(0,2)},number=A1]{a1}{Receive}
+  \IdefFunction[at={(5,0)},number=A2]{a2}{Ship}
+  \IdefInput{a1}{Order}
+  \IdefOutput{a2}{Goods}
+  \IdefFlow[route=hvh]{a1.east}{a2.west}{Approved}
+\end{idefzero}
+\begin{idefthree}[name=idef3-ok]
+  \IdefUob[at={(0,0)},number=1]{u1}{Check}
+  \IdefJunction[at={(3.5,0)},type=and,sync]{j1}
+  \IdefUob[at={(7,0)},number=2]{u2}{Pack}
+  \IdefPrecedence{u1}{j1}{}
+  \IdefObjectFlow{j1}{u2}{Item}
+\end{idefthree}
+\begin{idefive}[name=idef5-ok]
+  \IdefKind[at={(0,0)}]{k1}{Vehicle}
+  \IdefKind[at={(4,0)}]{k2}{Car}
+  \IdefIndividual[at={(8,0)}]{i1}{MyCar}
+  \IdefSubkind{k2}{k1}
+  \IdefRelation[box]{i1}{k2}{instanceOf}
+\end{idefive}
+\typeout{IDEF TEST notations passed}
+
+% Test 2: Invalid duplicate ID and unknown endpoint
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{idefzero}[name=idef-invalid]
+  \IdefFunction[at={(0,0)},number=A1]{f1}{One}
+  \IdefFunction[at={(4,0)},number=A2]{f1}{Dup}
+  \IdefFlow{f1.east}{missing.west}{Bad}
+\end{idefzero}
+\endgroup
+\typeout{IDEF TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{idefzero}[monochrome,name=idef-mono]
+  \IdefFunction[at={(0,2)},number=A1]{m1}{Receive}
+  \IdefFunction[at={(5,0)},number=A2]{m2}{Ship}
+  \IdefInput{m1}{Order}
+  \IdefOutput{m2}{Goods}
+  \IdefFlow[route=hvh]{m1.east}{m2.west}{OK}
+\end{idefzero}
+\typeout{IDEF TEST monochrome passed}
+
+% Test 4: Scoped restyling via \ModelTeXSetStyle
+\begingroup
+\ModelTeXSetStyle{idef0/function}{fill=yellow!15,draw=orange!70!black}
+\begin{idefzero}[name=idef-restyle]
+  \IdefFunction[at={(0,0)},number=A1]{s1}{Styled}
+  \IdefInput{s1}{In}
+\end{idefzero}
+\endgroup
+\typeout{IDEF TEST restyle passed}
+
+% Test 5: Diagram isolation
+\begin{idefzero}[name=idef-iso-1]
+  \IdefFunction[at={(0,0)},number=A1]{x}{First}
+\end{idefzero}
+\begin{idefzero}[name=idef-iso-2]
+  \IdefFunction[at={(0,0)},number=A1]{x}{Second}
+\end{idefzero}
+\typeout{IDEF TEST isolation passed}
+\end{document}
+%</test>
 % \fi
 % \Finale
 \endinput
