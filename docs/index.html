@@ -48,10 +48,12 @@
         <h1>IDEF diagrams for LaTeX, drawn with TikZ</h1>
         <p class="lead">A unified LaTeX/TikZ package for the IDEF family — covering IDEF0 functional modeling (ICOM, call, and tunneled arrows), IDEF3 process description capture, IDEF5 ontology schematics, and IDEF1/IDEF1X integration.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="manual.pdf">Manual (PDF)</a>
-          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-idef" rel="noopener" target="_blank">Source on GitHub ↗</a>
-          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX Catalog ↗</a>
+          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-idef">GitHub</a>
+          <a class="btn btn-secondary" href="manual.pdf">Manual</a>
+          <a class="btn btn-secondary" href="#quick-reference">Quick Reference</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
         </div>
+
       </div>
     </section>
 
@@ -138,6 +140,25 @@ lualatex modeltex-idef.dtx</code></pre>
       </div>
     </section>
 
+      <section class="alt" id="quick-reference">
+      <div class="wrap">
+        <h2 class="sec-title">Quick Reference</h2>
+        <p>Give each activity an identifier and attach inputs, controls, outputs and mechanisms. <a href="manual.pdf">See the manual for all options.</a></p>
+        <pre><code>\usepackage{modeltex-idef}
+
+\begin{idefzero}[monochrome]
+  \IdefFunction[at={(0,2.5)},number=A1]{a1}{Receive\\Order}
+  \IdefFunction[at={(6.0,0)},number=A2]{a2}{Fulfill\\Order}
+  \IdefInput{a1}{Customer Order}
+  \IdefControl{a1}{Sales Policy}
+  \IdefMechanism[tunnel]{a1}{Clerk}
+  \IdefControl{a2}{Shipping Rules}
+  \IdefOutput{a2}{Shipped Goods}
+  \IdefCall{a2}{WMS}
+  \IdefFlow[route=hvh,label pos=e]{a1.east}{a2.west}{Approved\\Order}
+\end{idefzero}</code></pre>
+      </div>
+    </section>
   </main>
 
   <script src="https://xexeo.github.io/assets/header.js" defer></script>
